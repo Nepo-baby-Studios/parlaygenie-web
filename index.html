@@ -3,480 +3,313 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parlay Genie — AI predictions for any game, any sport</title>
-<meta name="description" content="One honest call a night, across every league you watch. The genie predicts, shows his score in public, and never touches a bet. Free to start.">
-<meta property="og:title" content="Parlay Genie — AI predictions for any game, any sport">
-<meta property="og:description" content="One honest call a night. His score is public — rights, wrongs, and streaks.">
+<title>Parlay Genie — the board</title>
+<meta name="description" content="Tonight's games, the genie's sealed calls, and his public score. He's right 57% of the time — in public. Free to start on iPhone.">
+<meta property="og:title" content="Parlay Genie — the board">
+<meta property="og:description" content="Tonight's games, his sealed calls, his public score.">
 <meta property="og:image" content="/assets/icon.png">
-<meta name="theme-color" content="#0e0a1e">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/assets/icon.png">
-<link rel="preload" as="image" href="/assets/genie.png">
 <style>
   :root{
-    --bg:#000; --surface:#1c1c1e; --surface2:#2c2c2e;
-    --sep:rgba(255,255,255,.10);
-    --text:#fff; --text2:rgba(255,255,255,.62); --text3:rgba(255,255,255,.34);
-    --accent:#9b7dff; --accent-deep:#7c5cff; --gold:#f5c451;
-    --win:#30d158; --loss:#ff453a;
+    --bg:#000; --surface:#131316; --surface2:#1c1c1f;
+    --sep:rgba(255,255,255,.09);
+    --text:#fff; --text2:rgba(255,255,255,.6); --text3:rgba(255,255,255,.32);
+    --accent:#9b7dff; --gold:#f5c451; --win:#30d158; --loss:#ff453a;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+  ::selection{background:#7c5cff;color:#fff}
+  a{color:inherit}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ============ masthead — the desk's status bar ============ */
+  .mast{
+    position:sticky;top:0;z-index:40;border-bottom:1px solid var(--sep);
+    background:rgba(0,0,0,.75);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   }
-  ::selection{background:var(--accent-deep);color:#fff}
-  .num{font-variant-numeric:tabular-nums}
-
-  /* ---------- the violet crown ---------- */
-  .wash{
-    position:absolute; inset:0 0 auto 0; height:82vh; pointer-events:none; z-index:0;
-    background:
-      radial-gradient(58% 52% at 50% -6%, rgba(155,125,255,.5), rgba(124,92,255,.18) 52%, transparent 78%),
-      linear-gradient(180deg, rgba(46,26,110,.5), transparent 70%);
+  .mast .in{max-width:1240px;margin:0 auto;padding:0 22px;height:54px;display:flex;align-items:center;gap:14px}
+  .mast img{width:26px;height:26px;border-radius:6px}
+  .mast .brand{font-family:var(--mono);font-size:12px;letter-spacing:2.5px;font-weight:700}
+  .mast .brand em{color:var(--text3);font-style:normal}
+  .scorebar{margin-left:auto;display:flex;align-items:center;gap:18px}
+  .scorebar .kv{font-family:var(--mono);font-size:12px;color:var(--text2);display:flex;gap:7px;align-items:center;white-space:nowrap}
+  .scorebar .kv b{color:var(--text);font-weight:700}
+  .scorebar .kv .up{color:var(--win)} .scorebar .kv .down{color:var(--loss)}
+  .get{
+    font-size:13px;font-weight:800;background:#fff;color:#000;text-decoration:none;
+    padding:9px 18px;border-radius:999px;white-space:nowrap;transition:transform .15s;
   }
+  .get:hover{transform:scale(1.04)}
 
-  .shell{max-width:1060px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  /* ============ the desk ============ */
+  .desk{max-width:1240px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:1fr 300px;gap:0}
+  .boardcol{border-right:1px solid var(--sep);padding-right:36px;min-height:100vh;min-width:0}
 
-  /* ---------- glass nav ---------- */
-  .nav{
-    position:sticky;top:0;z-index:50;
-    backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5);
-    background:rgba(0,0,0,.42); border-bottom:1px solid var(--sep);
+  /* date line */
+  .dateline{display:flex;align-items:baseline;gap:14px;padding:34px 0 6px;flex-wrap:wrap}
+  .dateline h1{font-size:clamp(30px,4vw,44px);font-weight:900;letter-spacing:-.8px}
+  .clock{font-family:var(--mono);font-size:13px;color:var(--text3);margin-left:auto}
+  .liveflag{display:flex;gap:7px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:1.6px;color:var(--text3);padding-bottom:22px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--loss);animation:pulse 1.3s ease-in-out infinite}
+  .dot.g{background:var(--win)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* the rows — a scoreboard, not a list */
+  .game{border-top:1px solid var(--sep);padding:22px 0;display:grid;grid-template-columns:1fr auto;gap:8px 22px;position:relative;transition:background .2s}
+  .game:hover{background:rgba(255,255,255,.02)}
+  .game:last-of-type{border-bottom:1px solid var(--sep)}
+  .game.live::before{content:"";position:absolute;left:-22px;top:0;bottom:0;width:2px;background:var(--loss)}
+  .meta{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:10.5px;letter-spacing:1.4px;color:var(--text3);text-transform:uppercase}
+  .meta .st{margin-left:auto;letter-spacing:.6px}
+  .meta .st.live{color:var(--loss);display:flex;gap:6px;align-items:center}
+  .team{display:flex;align-items:center;gap:14px;min-width:0}
+  .team img{width:30px;height:30px;object-fit:contain}
+  .team .nm{font-size:clamp(22px,3vw,34px);font-weight:900;letter-spacing:-.5px;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .team.dim .nm{color:var(--text2)}
+  .team .sc{font-family:var(--mono);font-size:clamp(22px,3vw,32px);font-weight:700;margin-left:auto;padding-left:14px}
+  .pickcell{grid-row:2/4;grid-column:2;align-self:center;justify-self:end}
+  .seal{
+    display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:1px;
+    color:var(--gold);border:1px solid rgba(245,196,81,.35);border-radius:999px;padding:9px 15px;white-space:nowrap;
   }
-  .nav .inner{max-width:1060px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:12px}
-  .nav img{width:30px;height:30px;border-radius:7px}
-  .nav .name{font-size:15px;font-weight:800}
-  .nav .fun{color:var(--text3);font-weight:700}
-  .nav nav{margin-left:auto;display:flex;gap:24px;align-items:center}
-  .nav nav a{color:var(--text2);text-decoration:none;font-size:13.5px;font-weight:600}
-  .nav nav a:hover{color:var(--text)}
-  .nav .mini{background:#fff;color:#000;padding:8px 16px;border-radius:999px;font-weight:800;font-size:13px}
-  .nav .mini:hover{color:#000}
+  .seal.right{color:var(--win);border-color:rgba(48,209,88,.4)}
+  .seal.wrong{color:var(--loss);border-color:rgba(255,69,58,.4)}
+  .boardfoot{font-family:var(--mono);font-size:11.5px;color:var(--text3);padding:16px 0 44px;letter-spacing:.4px}
 
-  /* ---------- hero ---------- */
-  .hero{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:20px;padding:76px 0 52px}
-  .hero h1{font-size:clamp(44px,7vw,84px);font-weight:900;line-height:1.03;letter-spacing:-1px}
-  .roll{display:block;height:1.16em;overflow:hidden;position:relative}
-  .roll span{
-    position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:.22em;white-space:nowrap;
-    opacity:0;transform:translateY(58%);transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;
+  /* last nights strip */
+  .nights{padding:26px 0 60px}
+  .nights .t{font-family:var(--mono);font-size:11px;letter-spacing:1.6px;color:var(--text3);margin-bottom:14px}
+  .nights .row{display:flex;gap:10px;flex-wrap:wrap}
+  .n-chip{font-family:var(--mono);font-size:12px;font-weight:700;width:38px;height:38px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;border:1px solid var(--sep)}
+  .n-chip.w{color:var(--win);border-color:rgba(48,209,88,.35);background:rgba(48,209,88,.07)}
+  .n-chip.l{color:var(--loss);border-color:rgba(255,69,58,.35);background:rgba(255,69,58,.07)}
+
+  /* ============ the rail — the only pitch on the page ============ */
+  .rail{padding:34px 0 34px 36px;position:sticky;top:54px;align-self:start;height:calc(100vh - 54px);display:flex;flex-direction:column}
+  .rail img.blob{width:150px;align-self:center;animation:float 5.4s ease-in-out infinite;filter:drop-shadow(0 24px 30px rgba(0,0,0,.5))}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .rail h2{font-size:24px;font-weight:900;letter-spacing:-.3px;margin-top:18px;line-height:1.2}
+  .rail p{color:var(--text2);font-size:14.5px;line-height:1.55;margin-top:10px}
+  .rail .cta{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .rail .pill{
+    display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:#000;text-decoration:none;
+    font-weight:800;font-size:15px;padding:15px 0;border-radius:999px;transition:transform .15s;
   }
-  .roll span.on{opacity:1;transform:translateY(0)}
-  .roll span.off{opacity:0;transform:translateY(-58%)}
-  .roll img{height:.92em;width:auto}
-  .hero p{margin-top:24px;font-size:18px;color:var(--text2);max-width:25em;line-height:1.55}
-  .cta{margin-top:34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  .pill{
-    display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;
-    font-weight:800;font-size:16px;padding:16px 26px;border-radius:999px;text-decoration:none;
-    transition:transform .18s ease, box-shadow .18s ease;
+  .rail .pill:hover{transform:scale(1.03)}
+  .rail .pill svg{width:16px;height:16px}
+  .rail .quiet{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:center;letter-spacing:.5px}
+  .rail .foot{margin-top:auto;font-size:11.5px;color:var(--text3);line-height:1.7}
+  .rail .foot a{color:var(--text2);text-decoration:none;font-weight:600;margin-right:14px}
+  .rail .foot a:hover{color:var(--text)}
+
+  /* mobile: rail becomes a bottom dock */
+  .dock{display:none}
+  @media (max-width:900px){
+    .desk{grid-template-columns:1fr}
+    .boardcol{border-right:0;padding-right:0;min-height:0}
+    .rail{display:none}
+    .mast .in{gap:10px;padding:0 14px}
+    .mast .brand{display:none}
+    .mast .brand em{display:none}
+    .scorebar{gap:10px}
+    .scorebar .kv:nth-child(3){display:none}
+    .scorebar .kv:nth-child(2){display:none}
+    .get{padding:8px 14px;font-size:12px}
+    .liveflag{flex-wrap:wrap;letter-spacing:1px;line-height:1.6}
+    .game{display:flex;flex-direction:column;gap:10px}
+    .pickcell{order:10;align-self:flex-start;margin-top:2px}
+    .team .sc{margin-left:auto}
+    .dock{
+      display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;gap:12px;align-items:center;
+      padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+      background:rgba(0,0,0,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      border-top:1px solid var(--sep);
+    }
+    .dock img{width:40px;height:40px}
+    .dock .txt{font-size:12.5px;color:var(--text2);line-height:1.35;flex:1}
+    .dock .txt b{color:var(--text)}
+    .dock .pill{background:#fff;color:#000;font-weight:800;font-size:14px;padding:12px 20px;border-radius:999px;text-decoration:none;white-space:nowrap}
+    body{padding-bottom:86px}
+    .scorebar .kv:nth-child(2){display:none}
+    .game.live::before{left:-16px}
+    footer.mob{display:block!important}
   }
-  .pill:hover{transform:scale(1.03);box-shadow:0 12px 40px rgba(155,125,255,.25)}
-  .pill svg{width:18px;height:18px}
-  .cta .quiet{color:var(--text3);font-size:13.5px;font-weight:600}
-  .genie{position:relative;text-align:center}
-  .genie img{width:min(78%,330px);animation:float 5.2s ease-in-out infinite;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
-  .genie::after{
-    content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
-    width:58%;height:30px;background:radial-gradient(50% 50% at 50% 50%, rgba(155,125,255,.35), transparent 70%);
-    filter:blur(10px);
-  }
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+  footer.mob{display:none;padding:26px 22px 40px;color:var(--text3);font-size:11.5px;line-height:1.7;border-top:1px solid var(--sep)}
+  footer.mob a{color:var(--text2);margin-right:14px;text-decoration:none}
 
-  /* ---------- the tape ---------- */
-  .tape{border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);overflow:hidden;padding:12px 0;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
-            mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-  .tape-inner{display:flex;gap:44px;width:max-content;animation:tape 36s linear infinite}
-  .tape-inner span{font-size:12.5px;font-weight:600;color:var(--text3);white-space:nowrap;letter-spacing:.4px}
-  .tape-inner b{color:var(--gold);font-weight:700}
-  @keyframes tape{to{transform:translateX(-50%)}}
-
-  /* ---------- sections ---------- */
-  section{padding:96px 0 0}
-  .kicker{font-size:13.5px;font-weight:800;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px}
-  h2{font-size:clamp(30px,4.4vw,46px);font-weight:900;letter-spacing:-.5px;line-height:1.08}
-  .sub{margin-top:14px;color:var(--text2);font-size:17px;max-width:34em;line-height:1.55}
-
-  /* ---------- THE LIVE BOARD ---------- */
-  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--loss);animation:pulse 1.3s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .board{margin-top:36px}
-  .board-head{display:flex;align-items:baseline;gap:10px;padding-bottom:10px}
-  .board-head .t{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:var(--text3)}
-  .board-head .r{margin-left:auto;font-size:12px;font-weight:600;color:var(--text3)}
-  .rowg{display:grid;grid-template-columns:56px 1fr auto auto;gap:16px;align-items:center;
-    padding:15px 0;border-top:1px solid var(--sep)}
-  .rowg:last-child{border-bottom:1px solid var(--sep)}
-  .lg{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--text3);text-transform:uppercase}
-  .teams{display:flex;align-items:center;gap:10px;min-width:0}
-  .tlogo{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-  .mt{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mt small{color:var(--text3);font-weight:600;margin:0 4px}
-  .stat{font-size:12.5px;font-weight:700;color:var(--text3);white-space:nowrap;display:flex;align-items:center;gap:6px}
-  .stat.live{color:var(--loss)}
-  .stat .sc{color:var(--text);font-weight:800}
-  .chipx{font-size:11.5px;font-weight:800;letter-spacing:.4px;padding:7px 13px;border-radius:999px;white-space:nowrap}
-  .chipx.sealed{color:var(--gold);border:1px solid rgba(245,196,81,.4)}
-  .chipx.right{color:var(--win);border:1px solid rgba(48,209,88,.4)}
-  .chipx.wrong{color:var(--loss);border:1px solid rgba(255,69,58,.4)}
-  .board-foot{padding-top:14px;font-size:12.5px;color:var(--text3);font-weight:600}
-
-  /* ---------- real score ---------- */
-  .score-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:44px}
-  .score-big{font-size:clamp(64px,9vw,110px);font-weight:900;letter-spacing:-2px;line-height:1;color:var(--win)}
-  .score-sub{margin-top:6px;color:var(--text3);font-size:14px;font-weight:600}
-  .triad{display:flex;gap:0;margin-top:26px}
-  .triad div{flex:1}
-  .triad .v{font-size:24px;font-weight:900}
-  .triad .l{font-size:12.5px;color:var(--text3);font-weight:600;margin-top:2px}
-  .curve{width:100%;height:auto;overflow:visible}
-  .curve path.line{stroke:var(--win);stroke-width:3;fill:none;stroke-linecap:round;
-    stroke-dasharray:1200;stroke-dashoffset:1200}
-  .curve.in path.line{animation:draw 1.6s ease-out forwards}
-  .curve path.area{fill:url(#ag);opacity:0}
-  .curve.in path.area{animation:fadein 1s .6s forwards}
-  .curve circle{fill:var(--win);opacity:0}
-  .curve.in circle{animation:fadein .4s 1.4s forwards}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  @keyframes fadein{to{opacity:1}}
-
-  /* ---------- phones ---------- */
-  .phones{display:flex;justify-content:center;align-items:flex-end;gap:30px;margin-top:56px;flex-wrap:wrap}
-  .phone{width:246px;border-radius:40px;padding:8px;background:linear-gradient(160deg,#232228,#121116);
-    border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.6);position:relative}
-  .phone::before{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);
-    width:78px;height:22px;border-radius:12px;background:#000;z-index:2}
-  .phone::after{content:"";position:absolute;inset:8px;border-radius:32px;pointer-events:none;
-    background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 32%)}
-  .phone img{width:100%;border-radius:32px;display:block}
-  .phone.c{width:270px;z-index:1}
-  .phone.l{transform:rotate(-4deg) translateY(10px)}
-  .phone.r{transform:rotate(4deg) translateY(10px)}
-  .cap{margin-top:18px;text-align:center;font-size:14px;font-weight:600;color:var(--text2)}
-
-  /* steps */
-  .steps{margin-top:48px}
-  .step{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--sep);align-items:baseline}
-  .step:last-child{border-bottom:1px solid var(--sep)}
-  .step .n{font-size:24px;font-weight:900;color:var(--accent)}
-  .step h3{font-size:20px;font-weight:800;margin-bottom:6px}
-  .step p{color:var(--text2);font-size:15.5px;line-height:1.5;max-width:44em}
-
-  /* honesty */
-  .honesty{text-align:center;padding-bottom:8px}
-  .big{font-size:clamp(34px,5vw,56px);font-weight:900;letter-spacing:-.5px;line-height:1.15}
-  .big .win{color:var(--win)} .big .fake{color:var(--text3);text-decoration:line-through;text-decoration-thickness:3px}
-  .chips{display:flex;justify-content:center;gap:12px;margin-top:26px;flex-wrap:wrap}
-  .chip{font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:999px;border:1px solid var(--sep);color:var(--text2)}
-  .chip.g{color:var(--win);border-color:rgba(48,209,88,.35)}
-  .chip.r{color:var(--loss);border-color:rgba(255,69,58,.35)}
-
-  .final{text-align:center;padding-bottom:100px}
-  .final img{width:116px;margin-bottom:10px;animation:float 5.2s ease-in-out infinite}
-
-  footer{border-top:1px solid var(--sep);padding:34px 0 48px;color:var(--text3);font-size:13px;line-height:1.7}
-  footer .row{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:12px}
-  footer a{color:var(--text2);text-decoration:none;font-weight:600}
-  footer a:hover{color:var(--text)}
-
-  .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
-  .rv.in{opacity:1;transform:none}
-
-  @media (max-width:820px){
-    .hero{grid-template-columns:1fr;padding-top:44px}
-    .genie{order:-1}.genie img{width:190px}
-    .score-wrap{grid-template-columns:1fr}
-    .rowg{grid-template-columns:44px 1fr auto;grid-template-areas:"a b d" "a b c"}
-    .rowg .stat{grid-area:c;justify-self:end}
-    .phones{gap:20px}.phone{width:208px}.phone.c{width:225px}
-    .phone.l,.phone.r{transform:none}
-    .nav nav a:not(.mini){display:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *{animation:none!important;transition:none!important}
-    .rv{opacity:1;transform:none}
-    .roll span.on{opacity:1;transform:none}
-    .curve path.line{stroke-dashoffset:0}.curve path.area,.curve circle{opacity:1}
-  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="nav">
-  <div class="inner">
+<!-- ======== masthead ======== -->
+<div class="mast">
+  <div class="in">
     <img src="/assets/icon.png" alt="">
-    <div class="name">Parlay Genie<span class="fun">.fun</span></div>
-    <nav>
-      <a href="#board">Tonight</a>
-      <a href="#score">The score</a>
-      <a href="#how">How it works</a>
-      <a class="mini" href="#get">Get the app</a>
-    </nav>
+    <span class="brand">PARLAY&nbsp;GENIE<em>&nbsp;·&nbsp;THE&nbsp;BOARD</em></span>
+    <div class="scorebar">
+      <span class="kv mono"><span class="dot g"></span>GENIE <b id="m-acc">—</b></span>
+      <span class="kv mono">RECORD <b id="m-rec">—</b></span>
+      <span class="kv mono">STREAK <b id="m-streak">—</b></span>
+      <a class="get" href="#get">Get the app</a>
+    </div>
   </div>
 </div>
 
-<div class="wash"></div>
-<div class="shell">
+<div class="desk">
+  <!-- ======== the board ======== -->
+  <main class="boardcol">
+    <div class="dateline">
+      <h1 id="today">Tonight</h1>
+      <span class="clock mono" id="clock"></span>
+    </div>
+    <div class="liveflag mono"><span class="dot"></span> LIVE — THIS PAGE READS THE SAME BOARD THE APP DOES</div>
 
-  <!-- ================= HERO ================= -->
-  <div class="hero">
-    <div>
-      <h1>
-        Predict the
-        <span class="roll" id="roll" aria-live="off">
-          <span class="on"><img src="/assets/leagues/world-cup.png" alt="">World&nbsp;Cup</span>
-          <span><img src="/assets/leagues/nba.png" alt="">NBA</span>
-          <span><img src="/assets/leagues/premier-league.png" alt="">Premier&nbsp;League</span>
-          <span><img src="/assets/leagues/nfl.png" alt="">NFL</span>
-          <span><img src="/assets/leagues/euro.png" alt="">Euros</span>
-        </span>
-      </h1>
-      <p>One honest call a night, across every league you watch. The genie predicts, explains why in one sentence, and keeps his score in public.</p>
-      <div class="cta">
-        <a class="pill" href="#get">
-          <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-          Get the app
-        </a>
-        <span class="quiet">Free to start · iPhone</span>
+    <div id="rows" aria-live="polite"></div>
+    <div class="boardfoot mono">SEALED CALLS OPEN IN THE APP · FIRST ONE'S FREE</div>
+
+    <div class="nights">
+      <div class="t mono">HIS LAST NIGHTS — NOTHING DELETED</div>
+      <div class="row" id="nights"></div>
+    </div>
+  </main>
+
+  <!-- ======== the rail ======== -->
+  <aside class="rail" id="get">
+    <img class="blob" src="/assets/genie.png" alt="The Parlay Genie">
+    <h2>He calls one of these tonight.</h2>
+    <p>Who wins, and the why in one sentence. Every call lands on his public score — <span class="mono" id="r-line">right 57% of the time</span> — and the wrong ones stay on the board too.</p>
+    <div class="cta">
+      <a class="pill" href="#">
+        <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+        Get the app
+      </a>
+      <span class="quiet mono">FREE TO START · IPHONE</span>
+    </div>
+    <div class="foot">
+      <div style="margin-bottom:10px">
+        <a href="/privacy">Privacy</a><a href="/support">Support</a><a href="mailto:hello@parlaygenie.fun">Email</a>
       </div>
+      A game of predictions, for entertainment only. No betting, no money, no odds — just the genie, his calls, and his public score.<br>© 2026 Nepo Baby Studios.
     </div>
-    <div class="genie"><img src="/assets/genie.png" alt="The Parlay Genie — a friendly purple blob holding a soccer ball" width="330" height="330"></div>
-  </div>
-
-  <!-- ================= TAPE ================= -->
-  <div class="tape" aria-hidden="true"><div class="tape-inner" id="tape"></div></div>
-
-  <!-- ================= THE LIVE BOARD ================= -->
-  <section id="board">
-    <div class="rv">
-      <div class="kicker"><span class="live-dot"></span> Live from the genie's board</div>
-      <h2>Tonight. Right now.<br>Straight from the app.</h2>
-      <p class="sub">This isn't a mockup — these rows come from the same board the app reads. Sealed calls stay sealed until you reveal them in the app.</p>
-    </div>
-    <div class="board rv">
-      <div class="board-head">
-        <span class="t">MATCH</span>
-        <span class="r num" id="board-when"></span>
-      </div>
-      <div id="board-rows"></div>
-      <div class="board-foot">Every call lands on the public scoreboard — right or wrong.</div>
-    </div>
-  </section>
-
-  <!-- ================= REAL SCORE ================= -->
-  <section id="score">
-    <div class="rv">
-      <div class="kicker"><span class="live-dot" style="background:var(--win)"></span> His score, unedited</div>
-      <h2>The genie keeps score in public.</h2>
-      <p class="sub">Accuracy, streaks, the rough nights — all of it stays on the board. Pulled live from the same ledger the app shows.</p>
-    </div>
-    <div class="score-wrap rv">
-      <div>
-        <div class="score-big num" id="acc">—</div>
-        <div class="score-sub">of his predictions were right · all time</div>
-        <div class="triad num">
-          <div><div class="v" id="rec">—</div><div class="l">Right–wrong</div></div>
-          <div><div class="v" id="streak">—</div><div class="l">Streak</div></div>
-          <div><div class="v">Public</div><div class="l">Always</div></div>
-        </div>
-      </div>
-      <svg class="curve" id="curve" viewBox="0 0 460 180" aria-hidden="true">
-        <defs>
-          <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#30d158" stop-opacity=".25"/>
-            <stop offset="1" stop-color="#30d158" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <path class="area" d="M0,150 C40,120 60,90 95,95 C130,100 150,140 185,135 C220,130 240,60 285,55 C330,50 350,95 390,70 C415,55 440,35 458,28 L458,180 L0,180 Z"/>
-        <path class="line" d="M0,150 C40,120 60,90 95,95 C130,100 150,140 185,135 C220,130 240,60 285,55 C330,50 350,95 390,70 C415,55 440,35 458,28"/>
-        <circle cx="458" cy="28" r="5"/>
-      </svg>
-    </div>
-  </section>
-
-  <!-- ================= PHONES ================= -->
-  <section>
-    <div class="rv">
-      <div class="kicker">The app</div>
-      <h2>The whole game night,<br>one screen at a time.</h2>
-    </div>
-    <div class="phones rv">
-      <div class="phone l"><img src="/assets/shot-feed.png" alt="Tonight's board of games" loading="lazy"><div class="cap">Tonight's board</div></div>
-      <div class="phone c"><img src="/assets/shot-detail-top.png" alt="A prediction with the why" loading="lazy"><div class="cap">The why, in one sentence</div></div>
-      <div class="phone r"><img src="/assets/shot-profile.png" alt="The genie's public score" loading="lazy"><div class="cap">His score, in public</div></div>
-    </div>
-  </section>
-
-  <!-- ================= HOW ================= -->
-  <section id="how">
-    <div class="rv">
-      <div class="kicker">How it works</div>
-      <h2>Simple enough for a 10-year-old.<br>Sharp enough for game night.</h2>
-    </div>
-    <div class="steps rv">
-      <div class="step"><div class="n">01</div><div><h3>Pick your leagues</h3><p>World Cup, NBA, Premier League, NFL, Euros — tap the ones you actually watch.</p></div></div>
-      <div class="step"><div class="n">02</div><div><h3>The genie calls it</h3><p>Every night he picks who wins, with the reason in one honest sentence. No spreadsheets, no odds, no noise.</p></div></div>
-      <div class="step"><div class="n">03</div><div><h3>Watch his score</h3><p>Every prediction lands as right or wrong on his public scoreboard — streaks, accuracy, the lot. He can't hide a bad night.</p></div></div>
-    </div>
-  </section>
-
-  <!-- ================= HONESTY ================= -->
-  <section class="honesty">
-    <div class="rv">
-      <div class="kicker" style="justify-content:center">The rule the genie lives by</div>
-      <div class="big">A real <span class="win">58%</span> beats<br>a fake <span class="fake">87%</span>.</div>
-      <div class="chips">
-        <span class="chip g">RIGHT ✓ stays on the board</span>
-        <span class="chip r">WRONG ✗ stays on the board</span>
-        <span class="chip">Streaks tracked</span>
-        <span class="chip">Score is public</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= FINAL CTA ================= -->
-  <section id="get" class="final">
-    <div class="rv">
-      <img src="/assets/genie.png" alt="">
-      <h2>Game night's about to get fun.</h2>
-      <p class="sub" style="margin-left:auto;margin-right:auto">Free to start. The genie's first call is on the house.</p>
-      <div class="cta" style="justify-content:center">
-        <a class="pill" href="#">
-          <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-          Download on the App Store
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <div class="row">
-      <a href="/privacy">Privacy</a>
-      <a href="/support">Support</a>
-      <a href="mailto:hello@parlaygenie.fun">hello@parlaygenie.fun</a>
-    </div>
-    Parlay Genie is a game of predictions, for entertainment only. No betting, no money, no odds — just the genie, his calls, and his public score.<br>
-    © 2026 Nepo Baby Studios.
-  </footer>
+  </aside>
 </div>
+
+<!-- mobile dock -->
+<div class="dock">
+  <img src="/assets/genie.png" alt="">
+  <div class="txt"><b>He calls one of these tonight.</b><br>Free to start · his score is public</div>
+  <a class="pill" href="#">Get the app</a>
+</div>
+<footer class="mob">
+  <div style="margin-bottom:8px"><a href="/privacy">Privacy</a><a href="/support">Support</a><a href="mailto:hello@parlaygenie.fun">Email</a></div>
+  A game of predictions, for entertainment only. No betting, no money, no odds.<br>© 2026 Nepo Baby Studios.
+</footer>
 
 <script>
-  const API = 'https://parlay-genie-api-kgisu3juiq-uc.a.run.app/api/v1';
+const API = 'https://parlay-genie-api-kgisu3juiq-uc.a.run.app/api/v1';
 
-  // The rolling league — the app's signature, on the web.
-  (function(){
-    const spans = [...document.querySelectorAll('#roll span')];
-    let i = 0;
-    setInterval(() => {
-      spans[i].classList.remove('on'); spans[i].classList.add('off');
-      const prev = spans[i];
-      setTimeout(() => prev.classList.remove('off'), 500);
-      i = (i + 1) % spans.length;
-      spans[i].classList.add('on');
-    }, 2100);
-  })();
+/* ---- the clock: the desk is alive ---- */
+function tick(){
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    n.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  document.getElementById('today').textContent =
+    n.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'});
+}
+tick(); setInterval(tick, 1000);
 
-  // The live tape.
-  (function(){
-    const entries = [
-      'NBA · LAL @ BOS — <b>Sealed</b>','NFL · KC @ BUF — <b>Sealed</b>',
-      'PREMIER LEAGUE · ARS @ MCI — <b>Sealed</b>','WORLD CUP · BRA vs FRA — <b>Sealed</b>',
-      'EUROS · ESP vs ENG — <b>Sealed</b>','NBA · DEN @ GSW — <b>Sealed</b>'
-    ];
-    const one = entries.map(e => `<span>${e}</span><span style="color:var(--gold)">✦</span>`).join('');
-    document.getElementById('tape').innerHTML = one + one;
-  })();
+/* ---- the board ---- */
+const FALLBACK = [
+  {league_name:'World Cup', round:'Round of 16', away:{name:'Belgium'}, home:{name:'United States'},
+   status:'LIVE · 31′', is_live:true, score_away:1, score_home:0, pick:null, result:null},
+  {league_name:'World Cup', round:'Round of 16', away:{name:'Egypt'}, home:{name:'Argentina'},
+   kickoff_at:new Date(Date.now()+36e5*3).toISOString(), is_live:false, pick:null, result:null},
+  {league_name:'World Cup', round:'Round of 16', away:{name:'Spain'}, home:{name:'England'},
+   kickoff_at:new Date(Date.now()+36e5*6).toISOString(), is_live:false, pick:null, result:null},
+];
 
-  // ---------- THE LIVE BOARD — real rows from the real API ----------
-  const FALLBACK = [
-    {league_name:'World Cup', away:{code:'BEL',name:'Belgium'}, home:{code:'USA',name:'United States'},
-     status:'LIVE · 27′', is_live:true, score_away:1, score_home:0, pick:null, result:null},
-    {league_name:'World Cup', away:{code:'BRA',name:'Brazil'}, home:{code:'NOR',name:'Norway'},
-     status:'7:30 PM', is_live:false, pick:null, result:null},
-    {league_name:'World Cup', away:{code:'ESP',name:'Spain'}, home:{code:'ENG',name:'England'},
-     status:'9:00 PM', is_live:false, pick:null, result:null},
-  ];
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-  function chip(g){
-    if (g.result === 'win')  return '<span class="chipx right">RIGHT ✓</span>';
-    if (g.result === 'loss') return '<span class="chipx wrong">WRONG ✗</span>';
-    if (g.pick) return `<span class="chipx sealed">${g.pick}</span>`;
-    return '<span class="chipx sealed">🔒 Sealed</span>';
+function seal(g){
+  if (g.result === 'win')  return '<span class="seal right">RIGHT ✓</span>';
+  if (g.result === 'loss') return '<span class="seal wrong">WRONG ✗</span>';
+  if (g.pick) return `<span class="seal">${esc(g.pick)}</span>`;
+  return '<span class="seal">🔒 SEALED CALL</span>';
+}
+function status(g){
+  if (g.is_live) return `<span class="st live mono"><span class="dot"></span>${esc(g.status||'LIVE')}</span>`;
+  if (g.kickoff_at){
+    const d = new Date(g.kickoff_at);
+    return `<span class="st mono">${d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</span>`;
   }
-  function stat(g){
-    if (g.is_live) {
-      const sc = (g.score_away ?? '') !== '' ? `<span class="sc num">${g.score_away}–${g.score_home}</span>` : '';
-      return `<span class="stat live"><span class="live-dot"></span>${(g.status||'LIVE')} ${sc}</span>`;
-    }
-    if (g.kickoff_at) {
-      const d = new Date(g.kickoff_at);
-      return `<span class="stat num">${d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</span>`;
-    }
-    return `<span class="stat">${g.status || ''}</span>`;
-  }
-  function logo(t){
-    return t && t.logo ? `<img class="tlogo" src="${t.logo}" alt="" loading="lazy">` : '';
-  }
-  function render(games){
-    document.getElementById('board-rows').innerHTML = games.map(g => `
-      <div class="rowg">
-        <span class="lg">${g.league_name || ''}</span>
-        <span class="teams">${logo(g.away)}${logo(g.home)}
-          <span class="mt">${g.away?.name || g.away?.code}<small>@</small>${g.home?.name || g.home?.code}</span>
-        </span>
-        ${stat(g)}
-        ${chip(g)}
-      </div>`).join('');
-    const now = new Date();
-    document.getElementById('board-when').textContent =
-      now.toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'});
-  }
-  render(FALLBACK);
-  fetch(`${API}/games?limit=5`).then(r => r.json()).then(d => {
-    const games = (d.games || []).slice(0, 5);
-    if (games.length) {
-      games.sort((a, b) => (b.is_live - a.is_live));
+  return `<span class="st mono">${esc(g.status||'')}</span>`;
+}
+function tlogo(t){ return t && t.logo ? `<img src="${t.logo}" alt="" loading="lazy">` : ''; }
+function scoreOf(g, side){
+  const v = side === 'away' ? g.score_away : g.score_home;
+  if (!g.is_live && g.result == null && !g.status?.includes('FT')) return '';
+  return (v ?? '') === '' ? '' : `<span class="sc">${v}</span>`;
+}
+function leader(g){ // dim the trailing side when live
+  if (!g.is_live) return [false, false];
+  return [(g.score_away ?? 0) < (g.score_home ?? 0), (g.score_home ?? 0) < (g.score_away ?? 0)];
+}
+function render(games){
+  document.getElementById('rows').innerHTML = games.map(g => {
+    const [dimA, dimH] = leader(g);
+    return `
+    <article class="game${g.is_live ? ' live' : ''}">
+      <div class="meta">
+        <span>${esc(g.league_name||'')}</span>${g.round ? `<span>· ${esc(g.round)}</span>` : ''}
+        ${status(g)}
+      </div>
+      <div class="team${dimA ? ' dim' : ''}">${tlogo(g.away)}<span class="nm">${esc(g.away?.name || '')}</span>${scoreOf(g,'away')}</div>
+      <div class="pickcell">${seal(g)}</div>
+      <div class="team${dimH ? ' dim' : ''}">${tlogo(g.home)}<span class="nm">${esc(g.home?.name || '')}</span>${scoreOf(g,'home')}</div>
+    </article>`;
+  }).join('');
+}
+render(FALLBACK);
+
+function loadBoard(){
+  fetch(`${API}/games?limit=7`).then(r => r.json()).then(d => {
+    const games = (d.games || []).slice(0, 7);
+    if (games.length){
+      games.sort((a,b) => (b.is_live - a.is_live));
       render(games);
     }
   }).catch(() => {});
+}
+loadBoard(); setInterval(loadBoard, 60000);
 
-  // ---------- His real score ----------
-  fetch(`${API}/predictions/record/stats`).then(r => r.json()).then(s => {
-    const acc = Math.round(s.win_pct);
-    const el = document.getElementById('acc');
-    el.style.color = acc >= 50 ? 'var(--win)' : 'var(--loss)';
-    // count up
-    let v = 0;
-    const t = setInterval(() => {
-      v += Math.max(1, Math.round(acc / 24));
-      if (v >= acc) { v = acc; clearInterval(t); }
-      el.textContent = v + '%';
-    }, 40);
-    const parts = (s.record_str || '').split('-');
-    if (parts.length >= 2) document.getElementById('rec').textContent = `${parts[0]}–${parts[1]}`;
-    const st = s.streak || '—';
-    const stEl = document.getElementById('streak');
-    const n = parseInt(st.slice(1)) || 0;
-    stEl.textContent = st.startsWith('W') ? `${n} in a row` : (st.startsWith('L') ? `${n} missed` : st);
-    stEl.style.color = st.startsWith('W') ? 'var(--win)' : (st.startsWith('L') ? 'var(--loss)' : '');
-  }).catch(() => { document.getElementById('acc').textContent = '58%'; });
+/* ---- his score, in the masthead ---- */
+fetch(`${API}/predictions/record/stats`).then(r => r.json()).then(s => {
+  const acc = Math.round(s.win_pct);
+  const a = document.getElementById('m-acc');
+  a.textContent = acc + '%';
+  a.className = acc >= 50 ? 'up' : 'down';
+  const p = (s.record_str || '').split('-');
+  if (p.length >= 2) document.getElementById('m-rec').textContent = `${p[0]}–${p[1]}`;
+  const st = s.streak || '—';
+  const el = document.getElementById('m-streak');
+  el.textContent = st;
+  el.className = st.startsWith('W') ? 'up' : st.startsWith('L') ? 'down' : '';
+  document.getElementById('r-line').textContent = `right ${acc}% of the time`;
+}).catch(() => {});
 
-  // Gentle reveals + curve draw.
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('in');
-      const c = e.target.querySelector?.('#curve') || (e.target.id === 'curve' ? e.target : null);
-      io.unobserve(e.target);
-    }
-  }), { threshold: .18 });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
-  const cio = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); cio.unobserve(e.target); }
-  }), { threshold: .4 });
-  cio.observe(document.getElementById('curve'));
+/* ---- his last nights ---- */
+fetch(`${API}/predictions/record`).then(r => r.json()).then(d => {
+  const graded = (d.entries || []).filter(e => e.result === 'win' || e.result === 'loss').slice(0, 10);
+  if (!graded.length) return;
+  document.getElementById('nights').innerHTML = graded.map(e =>
+    `<span class="n-chip ${e.result === 'win' ? 'w' : 'l'}" title="${esc(e.league||'')}">${e.result === 'win' ? '✓' : '✗'}</span>`
+  ).join('');
+}).catch(() => {});
 </script>
 </body>
 </html>
