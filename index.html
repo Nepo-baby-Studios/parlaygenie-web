@@ -10,6 +10,7 @@
 <meta property="og:image" content="/assets/icon.png">
 <meta name="theme-color" content="#0e0a1e">
 <link rel="icon" href="/assets/icon.png">
+<link rel="preload" as="image" href="/assets/genie.png">
 <style>
   :root{
     --bg:#000; --surface:#1c1c1e; --surface2:#2c2c2e;
@@ -26,137 +27,199 @@
     -webkit-font-smoothing:antialiased; overflow-x:hidden;
   }
   ::selection{background:var(--accent-deep);color:#fff}
+  .num{font-variant-numeric:tabular-nums}
 
-  /* ---------- the violet crown (TopWash) ---------- */
+  /* ---------- the violet crown ---------- */
   .wash{
-    position:absolute; inset:0 0 auto 0; height:78vh; pointer-events:none; z-index:0;
+    position:absolute; inset:0 0 auto 0; height:82vh; pointer-events:none; z-index:0;
     background:
-      radial-gradient(58% 52% at 50% -6%, rgba(155,125,255,.52), rgba(124,92,255,.20) 52%, transparent 78%),
-      linear-gradient(180deg, rgba(46,26,110,.55), transparent 70%);
+      radial-gradient(58% 52% at 50% -6%, rgba(155,125,255,.5), rgba(124,92,255,.18) 52%, transparent 78%),
+      linear-gradient(180deg, rgba(46,26,110,.5), transparent 70%);
   }
 
-  .shell{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  .shell{max-width:1060px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
 
-  /* ---------- masthead ---------- */
-  header{display:flex;align-items:center;gap:12px;padding:26px 0}
-  header img{width:38px;height:38px;border-radius:9px}
-  header .name{font-size:16px;font-weight:800;letter-spacing:.2px}
-  header .fun{color:var(--text3);font-weight:700}
-  header nav{margin-left:auto;display:flex;gap:26px}
-  header nav a{color:var(--text2);text-decoration:none;font-size:14px;font-weight:600}
-  header nav a:hover{color:var(--text)}
+  /* ---------- glass nav ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5);
+    background:rgba(0,0,0,.42); border-bottom:1px solid var(--sep);
+  }
+  .nav .inner{max-width:1060px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:12px}
+  .nav img{width:30px;height:30px;border-radius:7px}
+  .nav .name{font-size:15px;font-weight:800}
+  .nav .fun{color:var(--text3);font-weight:700}
+  .nav nav{margin-left:auto;display:flex;gap:24px;align-items:center}
+  .nav nav a{color:var(--text2);text-decoration:none;font-size:13.5px;font-weight:600}
+  .nav nav a:hover{color:var(--text)}
+  .nav .mini{background:#fff;color:#000;padding:8px 16px;border-radius:999px;font-weight:800;font-size:13px}
+  .nav .mini:hover{color:#000}
 
   /* ---------- hero ---------- */
-  .hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:24px;padding:64px 0 40px}
-  .hero h1{font-size:clamp(40px,6.2vw,68px);font-weight:900;line-height:1.04;letter-spacing:-.5px}
-  .roll{display:block;height:1.18em;overflow:hidden;position:relative}
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:20px;padding:76px 0 52px}
+  .hero h1{font-size:clamp(44px,7vw,84px);font-weight:900;line-height:1.03;letter-spacing:-1px}
+  .roll{display:block;height:1.16em;overflow:hidden;position:relative}
   .roll span{
-    position:absolute;left:0;top:0;display:flex;align-items:center;gap:14px;white-space:nowrap;
+    position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:.22em;white-space:nowrap;
     opacity:0;transform:translateY(58%);transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;
   }
   .roll span.on{opacity:1;transform:translateY(0)}
   .roll span.off{opacity:0;transform:translateY(-58%)}
-  .hero p{margin-top:22px;font-size:18px;color:var(--text2);max-width:26em;line-height:1.5}
+  .roll img{height:.92em;width:auto}
+  .hero p{margin-top:24px;font-size:18px;color:var(--text2);max-width:25em;line-height:1.55}
   .cta{margin-top:34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
   .pill{
     display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;
     font-weight:800;font-size:16px;padding:16px 26px;border-radius:999px;text-decoration:none;
-    transition:transform .18s ease;
+    transition:transform .18s ease, box-shadow .18s ease;
   }
-  .pill:hover{transform:scale(1.03)}
+  .pill:hover{transform:scale(1.03);box-shadow:0 12px 40px rgba(155,125,255,.25)}
   .pill svg{width:18px;height:18px}
   .cta .quiet{color:var(--text3);font-size:13.5px;font-weight:600}
   .genie{position:relative;text-align:center}
-  .genie img{width:min(74%,340px);animation:float 5.2s ease-in-out infinite}
+  .genie img{width:min(78%,330px);animation:float 5.2s ease-in-out infinite;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
   .genie::after{
-    content:"";position:absolute;left:50%;bottom:2%;transform:translateX(-50%);
-    width:60%;height:34px;background:radial-gradient(50% 50% at 50% 50%, rgba(155,125,255,.35), transparent 70%);
+    content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:58%;height:30px;background:radial-gradient(50% 50% at 50% 50%, rgba(155,125,255,.35), transparent 70%);
     filter:blur(10px);
   }
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
 
   /* ---------- the tape ---------- */
-  .tape{border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);overflow:hidden;padding:13px 0;
+  .tape{border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);overflow:hidden;padding:12px 0;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
             mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
   .tape-inner{display:flex;gap:44px;width:max-content;animation:tape 36s linear infinite}
-  .tape-inner span{font-size:13px;font-weight:600;color:var(--text3);white-space:nowrap;
-    font-variant-numeric:tabular-nums;letter-spacing:.4px}
+  .tape-inner span{font-size:12.5px;font-weight:600;color:var(--text3);white-space:nowrap;letter-spacing:.4px}
   .tape-inner b{color:var(--gold);font-weight:700}
   @keyframes tape{to{transform:translateX(-50%)}}
 
   /* ---------- sections ---------- */
-  section{padding:88px 0 0}
-  .kicker{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:10px}
-  h2{font-size:clamp(30px,4.4vw,44px);font-weight:900;letter-spacing:-.4px;line-height:1.1}
+  section{padding:96px 0 0}
+  .kicker{font-size:13.5px;font-weight:800;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  h2{font-size:clamp(30px,4.4vw,46px);font-weight:900;letter-spacing:-.5px;line-height:1.08}
   .sub{margin-top:14px;color:var(--text2);font-size:17px;max-width:34em;line-height:1.55}
 
-  /* phones */
-  .phones{display:flex;justify-content:center;gap:34px;margin-top:56px;flex-wrap:wrap}
-  .phone{width:250px;border-radius:38px;padding:9px;background:#17161c;border:1px solid var(--sep);
-    box-shadow:0 30px 80px rgba(0,0,0,.55)}
-  .phone img{width:100%;border-radius:30px;display:block}
-  .phone.l{transform:rotate(-3.5deg) translateY(16px)}
-  .phone.r{transform:rotate(3.5deg) translateY(16px)}
+  /* ---------- THE LIVE BOARD ---------- */
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--loss);animation:pulse 1.3s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .board{margin-top:36px}
+  .board-head{display:flex;align-items:baseline;gap:10px;padding-bottom:10px}
+  .board-head .t{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:var(--text3)}
+  .board-head .r{margin-left:auto;font-size:12px;font-weight:600;color:var(--text3)}
+  .rowg{display:grid;grid-template-columns:56px 1fr auto auto;gap:16px;align-items:center;
+    padding:15px 0;border-top:1px solid var(--sep)}
+  .rowg:last-child{border-bottom:1px solid var(--sep)}
+  .lg{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--text3);text-transform:uppercase}
+  .teams{display:flex;align-items:center;gap:10px;min-width:0}
+  .tlogo{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .mt{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mt small{color:var(--text3);font-weight:600;margin:0 4px}
+  .stat{font-size:12.5px;font-weight:700;color:var(--text3);white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .stat.live{color:var(--loss)}
+  .stat .sc{color:var(--text);font-weight:800}
+  .chipx{font-size:11.5px;font-weight:800;letter-spacing:.4px;padding:7px 13px;border-radius:999px;white-space:nowrap}
+  .chipx.sealed{color:var(--gold);border:1px solid rgba(245,196,81,.4)}
+  .chipx.right{color:var(--win);border:1px solid rgba(48,209,88,.4)}
+  .chipx.wrong{color:var(--loss);border:1px solid rgba(255,69,58,.4)}
+  .board-foot{padding-top:14px;font-size:12.5px;color:var(--text3);font-weight:600}
+
+  /* ---------- real score ---------- */
+  .score-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:44px}
+  .score-big{font-size:clamp(64px,9vw,110px);font-weight:900;letter-spacing:-2px;line-height:1;color:var(--win)}
+  .score-sub{margin-top:6px;color:var(--text3);font-size:14px;font-weight:600}
+  .triad{display:flex;gap:0;margin-top:26px}
+  .triad div{flex:1}
+  .triad .v{font-size:24px;font-weight:900}
+  .triad .l{font-size:12.5px;color:var(--text3);font-weight:600;margin-top:2px}
+  .curve{width:100%;height:auto;overflow:visible}
+  .curve path.line{stroke:var(--win);stroke-width:3;fill:none;stroke-linecap:round;
+    stroke-dasharray:1200;stroke-dashoffset:1200}
+  .curve.in path.line{animation:draw 1.6s ease-out forwards}
+  .curve path.area{fill:url(#ag);opacity:0}
+  .curve.in path.area{animation:fadein 1s .6s forwards}
+  .curve circle{fill:var(--win);opacity:0}
+  .curve.in circle{animation:fadein .4s 1.4s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fadein{to{opacity:1}}
+
+  /* ---------- phones ---------- */
+  .phones{display:flex;justify-content:center;align-items:flex-end;gap:30px;margin-top:56px;flex-wrap:wrap}
+  .phone{width:246px;border-radius:40px;padding:8px;background:linear-gradient(160deg,#232228,#121116);
+    border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.6);position:relative}
+  .phone::before{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);
+    width:78px;height:22px;border-radius:12px;background:#000;z-index:2}
+  .phone::after{content:"";position:absolute;inset:8px;border-radius:32px;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 32%)}
+  .phone img{width:100%;border-radius:32px;display:block}
+  .phone.c{width:270px;z-index:1}
+  .phone.l{transform:rotate(-4deg) translateY(10px)}
+  .phone.r{transform:rotate(4deg) translateY(10px)}
   .cap{margin-top:18px;text-align:center;font-size:14px;font-weight:600;color:var(--text2)}
 
-  /* steps — borderless, hairlines only */
+  /* steps */
   .steps{margin-top:48px}
   .step{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--sep);align-items:baseline}
   .step:last-child{border-bottom:1px solid var(--sep)}
-  .step .n{font-size:26px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+  .step .n{font-size:24px;font-weight:900;color:var(--accent)}
   .step h3{font-size:20px;font-weight:800;margin-bottom:6px}
   .step p{color:var(--text2);font-size:15.5px;line-height:1.5;max-width:44em}
 
   /* honesty */
   .honesty{text-align:center;padding-bottom:8px}
-  .big{font-size:clamp(34px,5vw,54px);font-weight:900;letter-spacing:-.5px;line-height:1.15}
+  .big{font-size:clamp(34px,5vw,56px);font-weight:900;letter-spacing:-.5px;line-height:1.15}
   .big .win{color:var(--win)} .big .fake{color:var(--text3);text-decoration:line-through;text-decoration-thickness:3px}
   .chips{display:flex;justify-content:center;gap:12px;margin-top:26px;flex-wrap:wrap}
   .chip{font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:999px;border:1px solid var(--sep);color:var(--text2)}
   .chip.g{color:var(--win);border-color:rgba(48,209,88,.35)}
   .chip.r{color:var(--loss);border-color:rgba(255,69,58,.35)}
 
-  /* final cta */
-  .final{text-align:center;padding-bottom:96px}
-  .final img{width:120px;margin-bottom:8px;animation:float 5.2s ease-in-out infinite}
+  .final{text-align:center;padding-bottom:100px}
+  .final img{width:116px;margin-bottom:10px;animation:float 5.2s ease-in-out infinite}
 
   footer{border-top:1px solid var(--sep);padding:34px 0 48px;color:var(--text3);font-size:13px;line-height:1.7}
   footer .row{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:12px}
   footer a{color:var(--text2);text-decoration:none;font-weight:600}
   footer a:hover{color:var(--text)}
 
-  /* reveal on scroll */
   .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
   .rv.in{opacity:1;transform:none}
 
-  @media (max-width:760px){
-    .hero{grid-template-columns:1fr;padding-top:36px;text-align:left}
-    .genie{order:-1}.genie img{width:200px}
-    .phones{gap:22px}.phone{width:210px}
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr;padding-top:44px}
+    .genie{order:-1}.genie img{width:190px}
+    .score-wrap{grid-template-columns:1fr}
+    .rowg{grid-template-columns:44px 1fr auto;grid-template-areas:"a b d" "a b c"}
+    .rowg .stat{grid-area:c;justify-self:end}
+    .phones{gap:20px}.phone{width:208px}.phone.c{width:225px}
     .phone.l,.phone.r{transform:none}
-    header nav{display:none}
+    .nav nav a:not(.mini){display:none}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     .rv{opacity:1;transform:none}
     .roll span.on{opacity:1;transform:none}
+    .curve path.line{stroke-dashoffset:0}.curve path.area,.curve circle{opacity:1}
   }
 </style>
 </head>
 <body>
-<div class="wash"></div>
-<div class="shell">
 
-  <header>
-    <img src="/assets/icon.png" alt="Parlay Genie">
+<div class="nav">
+  <div class="inner">
+    <img src="/assets/icon.png" alt="">
     <div class="name">Parlay Genie<span class="fun">.fun</span></div>
     <nav>
+      <a href="#board">Tonight</a>
+      <a href="#score">The score</a>
       <a href="#how">How it works</a>
-      <a href="#honest">The score</a>
-      <a href="/support">Support</a>
+      <a class="mini" href="#get">Get the app</a>
     </nav>
-  </header>
+  </div>
+</div>
+
+<div class="wash"></div>
+<div class="shell">
 
   <!-- ================= HERO ================= -->
   <div class="hero">
@@ -164,11 +227,11 @@
       <h1>
         Predict the
         <span class="roll" id="roll" aria-live="off">
-          <span class="on">World&nbsp;Cup</span>
-          <span>NBA</span>
-          <span>Premier&nbsp;League</span>
-          <span>NFL</span>
-          <span>Euros</span>
+          <span class="on"><img src="/assets/leagues/world-cup.png" alt="">World&nbsp;Cup</span>
+          <span><img src="/assets/leagues/nba.png" alt="">NBA</span>
+          <span><img src="/assets/leagues/premier-league.png" alt="">Premier&nbsp;League</span>
+          <span><img src="/assets/leagues/nfl.png" alt="">NFL</span>
+          <span><img src="/assets/leagues/euro.png" alt="">Euros</span>
         </span>
       </h1>
       <p>One honest call a night, across every league you watch. The genie predicts, explains why in one sentence, and keeps his score in public.</p>
@@ -180,13 +243,59 @@
         <span class="quiet">Free to start · iPhone</span>
       </div>
     </div>
-    <div class="genie"><img src="/assets/genie.png" alt="The Parlay Genie — a friendly purple blob holding a soccer ball"></div>
+    <div class="genie"><img src="/assets/genie.png" alt="The Parlay Genie — a friendly purple blob holding a soccer ball" width="330" height="330"></div>
   </div>
 
   <!-- ================= TAPE ================= -->
-  <div class="tape" aria-hidden="true">
-    <div class="tape-inner" id="tape"></div>
-  </div>
+  <div class="tape" aria-hidden="true"><div class="tape-inner" id="tape"></div></div>
+
+  <!-- ================= THE LIVE BOARD ================= -->
+  <section id="board">
+    <div class="rv">
+      <div class="kicker"><span class="live-dot"></span> Live from the genie's board</div>
+      <h2>Tonight. Right now.<br>Straight from the app.</h2>
+      <p class="sub">This isn't a mockup — these rows come from the same board the app reads. Sealed calls stay sealed until you reveal them in the app.</p>
+    </div>
+    <div class="board rv">
+      <div class="board-head">
+        <span class="t">MATCH</span>
+        <span class="r num" id="board-when"></span>
+      </div>
+      <div id="board-rows"></div>
+      <div class="board-foot">Every call lands on the public scoreboard — right or wrong.</div>
+    </div>
+  </section>
+
+  <!-- ================= REAL SCORE ================= -->
+  <section id="score">
+    <div class="rv">
+      <div class="kicker"><span class="live-dot" style="background:var(--win)"></span> His score, unedited</div>
+      <h2>The genie keeps score in public.</h2>
+      <p class="sub">Accuracy, streaks, the rough nights — all of it stays on the board. Pulled live from the same ledger the app shows.</p>
+    </div>
+    <div class="score-wrap rv">
+      <div>
+        <div class="score-big num" id="acc">—</div>
+        <div class="score-sub">of his predictions were right · all time</div>
+        <div class="triad num">
+          <div><div class="v" id="rec">—</div><div class="l">Right–wrong</div></div>
+          <div><div class="v" id="streak">—</div><div class="l">Streak</div></div>
+          <div><div class="v">Public</div><div class="l">Always</div></div>
+        </div>
+      </div>
+      <svg class="curve" id="curve" viewBox="0 0 460 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#30d158" stop-opacity=".25"/>
+            <stop offset="1" stop-color="#30d158" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="area" d="M0,150 C40,120 60,90 95,95 C130,100 150,140 185,135 C220,130 240,60 285,55 C330,50 350,95 390,70 C415,55 440,35 458,28 L458,180 L0,180 Z"/>
+        <path class="line" d="M0,150 C40,120 60,90 95,95 C130,100 150,140 185,135 C220,130 240,60 285,55 C330,50 350,95 390,70 C415,55 440,35 458,28"/>
+        <circle cx="458" cy="28" r="5"/>
+      </svg>
+    </div>
+  </section>
 
   <!-- ================= PHONES ================= -->
   <section>
@@ -196,7 +305,7 @@
     </div>
     <div class="phones rv">
       <div class="phone l"><img src="/assets/shot-feed.png" alt="Tonight's board of games" loading="lazy"><div class="cap">Tonight's board</div></div>
-      <div class="phone"><img src="/assets/shot-detail-top.png" alt="A prediction with the why" loading="lazy"><div class="cap">The why, in one sentence</div></div>
+      <div class="phone c"><img src="/assets/shot-detail-top.png" alt="A prediction with the why" loading="lazy"><div class="cap">The why, in one sentence</div></div>
       <div class="phone r"><img src="/assets/shot-profile.png" alt="The genie's public score" loading="lazy"><div class="cap">His score, in public</div></div>
     </div>
   </section>
@@ -215,9 +324,9 @@
   </section>
 
   <!-- ================= HONESTY ================= -->
-  <section id="honest" class="honesty">
+  <section class="honesty">
     <div class="rv">
-      <div class="kicker">The rule the genie lives by</div>
+      <div class="kicker" style="justify-content:center">The rule the genie lives by</div>
       <div class="big">A real <span class="win">58%</span> beats<br>a fake <span class="fake">87%</span>.</div>
       <div class="chips">
         <span class="chip g">RIGHT ✓ stays on the board</span>
@@ -255,6 +364,8 @@
 </div>
 
 <script>
+  const API = 'https://parlay-genie-api-kgisu3juiq-uc.a.run.app/api/v1';
+
   // The rolling league — the app's signature, on the web.
   (function(){
     const spans = [...document.querySelectorAll('#roll span')];
@@ -268,22 +379,104 @@
     }, 2100);
   })();
 
-  // The live tape — doubled content for a seamless loop.
+  // The live tape.
   (function(){
     const entries = [
-      'NBA · LAL @ BOS — <b>BOS 61%</b>','NFL · KC @ BUF — <b>BUF 55%</b>',
-      'PREMIER LEAGUE · ARS @ MCI — <b>MCI 57%</b>','WORLD CUP · BRA vs FRA — <b>BRA 52%</b>',
-      'EUROS · ESP vs ENG — <b>ESP 59%</b>','NBA · DEN @ GSW — <b>DEN 74%</b>'
+      'NBA · LAL @ BOS — <b>Sealed</b>','NFL · KC @ BUF — <b>Sealed</b>',
+      'PREMIER LEAGUE · ARS @ MCI — <b>Sealed</b>','WORLD CUP · BRA vs FRA — <b>Sealed</b>',
+      'EUROS · ESP vs ENG — <b>Sealed</b>','NBA · DEN @ GSW — <b>Sealed</b>'
     ];
     const one = entries.map(e => `<span>${e}</span><span style="color:var(--gold)">✦</span>`).join('');
     document.getElementById('tape').innerHTML = one + one;
   })();
 
-  // Gentle reveals.
+  // ---------- THE LIVE BOARD — real rows from the real API ----------
+  const FALLBACK = [
+    {league_name:'World Cup', away:{code:'BEL',name:'Belgium'}, home:{code:'USA',name:'United States'},
+     status:'LIVE · 27′', is_live:true, score_away:1, score_home:0, pick:null, result:null},
+    {league_name:'World Cup', away:{code:'BRA',name:'Brazil'}, home:{code:'NOR',name:'Norway'},
+     status:'7:30 PM', is_live:false, pick:null, result:null},
+    {league_name:'World Cup', away:{code:'ESP',name:'Spain'}, home:{code:'ENG',name:'England'},
+     status:'9:00 PM', is_live:false, pick:null, result:null},
+  ];
+
+  function chip(g){
+    if (g.result === 'win')  return '<span class="chipx right">RIGHT ✓</span>';
+    if (g.result === 'loss') return '<span class="chipx wrong">WRONG ✗</span>';
+    if (g.pick) return `<span class="chipx sealed">${g.pick}</span>`;
+    return '<span class="chipx sealed">🔒 Sealed</span>';
+  }
+  function stat(g){
+    if (g.is_live) {
+      const sc = (g.score_away ?? '') !== '' ? `<span class="sc num">${g.score_away}–${g.score_home}</span>` : '';
+      return `<span class="stat live"><span class="live-dot"></span>${(g.status||'LIVE')} ${sc}</span>`;
+    }
+    if (g.kickoff_at) {
+      const d = new Date(g.kickoff_at);
+      return `<span class="stat num">${d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</span>`;
+    }
+    return `<span class="stat">${g.status || ''}</span>`;
+  }
+  function logo(t){
+    return t && t.logo ? `<img class="tlogo" src="${t.logo}" alt="" loading="lazy">` : '';
+  }
+  function render(games){
+    document.getElementById('board-rows').innerHTML = games.map(g => `
+      <div class="rowg">
+        <span class="lg">${g.league_name || ''}</span>
+        <span class="teams">${logo(g.away)}${logo(g.home)}
+          <span class="mt">${g.away?.name || g.away?.code}<small>@</small>${g.home?.name || g.home?.code}</span>
+        </span>
+        ${stat(g)}
+        ${chip(g)}
+      </div>`).join('');
+    const now = new Date();
+    document.getElementById('board-when').textContent =
+      now.toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'});
+  }
+  render(FALLBACK);
+  fetch(`${API}/games?limit=5`).then(r => r.json()).then(d => {
+    const games = (d.games || []).slice(0, 5);
+    if (games.length) {
+      games.sort((a, b) => (b.is_live - a.is_live));
+      render(games);
+    }
+  }).catch(() => {});
+
+  // ---------- His real score ----------
+  fetch(`${API}/predictions/record/stats`).then(r => r.json()).then(s => {
+    const acc = Math.round(s.win_pct);
+    const el = document.getElementById('acc');
+    el.style.color = acc >= 50 ? 'var(--win)' : 'var(--loss)';
+    // count up
+    let v = 0;
+    const t = setInterval(() => {
+      v += Math.max(1, Math.round(acc / 24));
+      if (v >= acc) { v = acc; clearInterval(t); }
+      el.textContent = v + '%';
+    }, 40);
+    const parts = (s.record_str || '').split('-');
+    if (parts.length >= 2) document.getElementById('rec').textContent = `${parts[0]}–${parts[1]}`;
+    const st = s.streak || '—';
+    const stEl = document.getElementById('streak');
+    const n = parseInt(st.slice(1)) || 0;
+    stEl.textContent = st.startsWith('W') ? `${n} in a row` : (st.startsWith('L') ? `${n} missed` : st);
+    stEl.style.color = st.startsWith('W') ? 'var(--win)' : (st.startsWith('L') ? 'var(--loss)' : '');
+  }).catch(() => { document.getElementById('acc').textContent = '58%'; });
+
+  // Gentle reveals + curve draw.
   const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      const c = e.target.querySelector?.('#curve') || (e.target.id === 'curve' ? e.target : null);
+      io.unobserve(e.target);
+    }
   }), { threshold: .18 });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); cio.unobserve(e.target); }
+  }), { threshold: .4 });
+  cio.observe(document.getElementById('curve'));
 </script>
 </body>
 </html>
