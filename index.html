@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parlay Genie — AI predictions for any game, any sport</title>
+<meta name="description" content="One honest call a night, across every league you watch. The genie predicts, shows his score in public, and never touches a bet. Free to start.">
+<meta property="og:title" content="Parlay Genie — AI predictions for any game, any sport">
+<meta property="og:description" content="One honest call a night. His score is public — rights, wrongs, and streaks.">
+<meta property="og:image" content="/assets/icon.png">
+<meta name="theme-color" content="#0e0a1e">
+<link rel="icon" href="/assets/icon.png">
+<style>
+  :root{
+    --bg:#000; --surface:#1c1c1e; --surface2:#2c2c2e;
+    --sep:rgba(255,255,255,.10);
+    --text:#fff; --text2:rgba(255,255,255,.62); --text3:rgba(255,255,255,.34);
+    --accent:#9b7dff; --accent-deep:#7c5cff; --gold:#f5c451;
+    --win:#30d158; --loss:#ff453a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  ::selection{background:var(--accent-deep);color:#fff}
+
+  /* ---------- the violet crown (TopWash) ---------- */
+  .wash{
+    position:absolute; inset:0 0 auto 0; height:78vh; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(58% 52% at 50% -6%, rgba(155,125,255,.52), rgba(124,92,255,.20) 52%, transparent 78%),
+      linear-gradient(180deg, rgba(46,26,110,.55), transparent 70%);
+  }
+
+  .shell{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+  /* ---------- masthead ---------- */
+  header{display:flex;align-items:center;gap:12px;padding:26px 0}
+  header img{width:38px;height:38px;border-radius:9px}
+  header .name{font-size:16px;font-weight:800;letter-spacing:.2px}
+  header .fun{color:var(--text3);font-weight:700}
+  header nav{margin-left:auto;display:flex;gap:26px}
+  header nav a{color:var(--text2);text-decoration:none;font-size:14px;font-weight:600}
+  header nav a:hover{color:var(--text)}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:24px;padding:64px 0 40px}
+  .hero h1{font-size:clamp(40px,6.2vw,68px);font-weight:900;line-height:1.04;letter-spacing:-.5px}
+  .roll{display:block;height:1.18em;overflow:hidden;position:relative}
+  .roll span{
+    position:absolute;left:0;top:0;display:flex;align-items:center;gap:14px;white-space:nowrap;
+    opacity:0;transform:translateY(58%);transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;
+  }
+  .roll span.on{opacity:1;transform:translateY(0)}
+  .roll span.off{opacity:0;transform:translateY(-58%)}
+  .hero p{margin-top:22px;font-size:18px;color:var(--text2);max-width:26em;line-height:1.5}
+  .cta{margin-top:34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .pill{
+    display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;
+    font-weight:800;font-size:16px;padding:16px 26px;border-radius:999px;text-decoration:none;
+    transition:transform .18s ease;
+  }
+  .pill:hover{transform:scale(1.03)}
+  .pill svg{width:18px;height:18px}
+  .cta .quiet{color:var(--text3);font-size:13.5px;font-weight:600}
+  .genie{position:relative;text-align:center}
+  .genie img{width:min(74%,340px);animation:float 5.2s ease-in-out infinite}
+  .genie::after{
+    content:"";position:absolute;left:50%;bottom:2%;transform:translateX(-50%);
+    width:60%;height:34px;background:radial-gradient(50% 50% at 50% 50%, rgba(155,125,255,.35), transparent 70%);
+    filter:blur(10px);
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+  /* ---------- the tape ---------- */
+  .tape{border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);overflow:hidden;padding:13px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .tape-inner{display:flex;gap:44px;width:max-content;animation:tape 36s linear infinite}
+  .tape-inner span{font-size:13px;font-weight:600;color:var(--text3);white-space:nowrap;
+    font-variant-numeric:tabular-nums;letter-spacing:.4px}
+  .tape-inner b{color:var(--gold);font-weight:700}
+  @keyframes tape{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section{padding:88px 0 0}
+  .kicker{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:10px}
+  h2{font-size:clamp(30px,4.4vw,44px);font-weight:900;letter-spacing:-.4px;line-height:1.1}
+  .sub{margin-top:14px;color:var(--text2);font-size:17px;max-width:34em;line-height:1.55}
+
+  /* phones */
+  .phones{display:flex;justify-content:center;gap:34px;margin-top:56px;flex-wrap:wrap}
+  .phone{width:250px;border-radius:38px;padding:9px;background:#17161c;border:1px solid var(--sep);
+    box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .phone img{width:100%;border-radius:30px;display:block}
+  .phone.l{transform:rotate(-3.5deg) translateY(16px)}
+  .phone.r{transform:rotate(3.5deg) translateY(16px)}
+  .cap{margin-top:18px;text-align:center;font-size:14px;font-weight:600;color:var(--text2)}
+
+  /* steps — borderless, hairlines only */
+  .steps{margin-top:48px}
+  .step{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--sep);align-items:baseline}
+  .step:last-child{border-bottom:1px solid var(--sep)}
+  .step .n{font-size:26px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+  .step h3{font-size:20px;font-weight:800;margin-bottom:6px}
+  .step p{color:var(--text2);font-size:15.5px;line-height:1.5;max-width:44em}
+
+  /* honesty */
+  .honesty{text-align:center;padding-bottom:8px}
+  .big{font-size:clamp(34px,5vw,54px);font-weight:900;letter-spacing:-.5px;line-height:1.15}
+  .big .win{color:var(--win)} .big .fake{color:var(--text3);text-decoration:line-through;text-decoration-thickness:3px}
+  .chips{display:flex;justify-content:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .chip{font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:999px;border:1px solid var(--sep);color:var(--text2)}
+  .chip.g{color:var(--win);border-color:rgba(48,209,88,.35)}
+  .chip.r{color:var(--loss);border-color:rgba(255,69,58,.35)}
+
+  /* final cta */
+  .final{text-align:center;padding-bottom:96px}
+  .final img{width:120px;margin-bottom:8px;animation:float 5.2s ease-in-out infinite}
+
+  footer{border-top:1px solid var(--sep);padding:34px 0 48px;color:var(--text3);font-size:13px;line-height:1.7}
+  footer .row{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:12px}
+  footer a{color:var(--text2);text-decoration:none;font-weight:600}
+  footer a:hover{color:var(--text)}
+
+  /* reveal on scroll */
+  .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .rv.in{opacity:1;transform:none}
+
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;padding-top:36px;text-align:left}
+    .genie{order:-1}.genie img{width:200px}
+    .phones{gap:22px}.phone{width:210px}
+    .phone.l,.phone.r{transform:none}
+    header nav{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .rv{opacity:1;transform:none}
+    .roll span.on{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wash"></div>
+<div class="shell">
+
+  <header>
+    <img src="/assets/icon.png" alt="Parlay Genie">
+    <div class="name">Parlay Genie<span class="fun">.fun</span></div>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#honest">The score</a>
+      <a href="/support">Support</a>
+    </nav>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div>
+      <h1>
+        Predict the
+        <span class="roll" id="roll" aria-live="off">
+          <span class="on">World&nbsp;Cup</span>
+          <span>NBA</span>
+          <span>Premier&nbsp;League</span>
+          <span>NFL</span>
+          <span>Euros</span>
+        </span>
+      </h1>
+      <p>One honest call a night, across every league you watch. The genie predicts, explains why in one sentence, and keeps his score in public.</p>
+      <div class="cta">
+        <a class="pill" href="#get">
+          <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+          Get the app
+        </a>
+        <span class="quiet">Free to start · iPhone</span>
+      </div>
+    </div>
+    <div class="genie"><img src="/assets/genie.png" alt="The Parlay Genie — a friendly purple blob holding a soccer ball"></div>
+  </div>
+
+  <!-- ================= TAPE ================= -->
+  <div class="tape" aria-hidden="true">
+    <div class="tape-inner" id="tape"></div>
+  </div>
+
+  <!-- ================= PHONES ================= -->
+  <section>
+    <div class="rv">
+      <div class="kicker">The app</div>
+      <h2>The whole game night,<br>one screen at a time.</h2>
+    </div>
+    <div class="phones rv">
+      <div class="phone l"><img src="/assets/shot-feed.png" alt="Tonight's board of games" loading="lazy"><div class="cap">Tonight's board</div></div>
+      <div class="phone"><img src="/assets/shot-detail-top.png" alt="A prediction with the why" loading="lazy"><div class="cap">The why, in one sentence</div></div>
+      <div class="phone r"><img src="/assets/shot-profile.png" alt="The genie's public score" loading="lazy"><div class="cap">His score, in public</div></div>
+    </div>
+  </section>
+
+  <!-- ================= HOW ================= -->
+  <section id="how">
+    <div class="rv">
+      <div class="kicker">How it works</div>
+      <h2>Simple enough for a 10-year-old.<br>Sharp enough for game night.</h2>
+    </div>
+    <div class="steps rv">
+      <div class="step"><div class="n">01</div><div><h3>Pick your leagues</h3><p>World Cup, NBA, Premier League, NFL, Euros — tap the ones you actually watch.</p></div></div>
+      <div class="step"><div class="n">02</div><div><h3>The genie calls it</h3><p>Every night he picks who wins, with the reason in one honest sentence. No spreadsheets, no odds, no noise.</p></div></div>
+      <div class="step"><div class="n">03</div><div><h3>Watch his score</h3><p>Every prediction lands as right or wrong on his public scoreboard — streaks, accuracy, the lot. He can't hide a bad night.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ================= HONESTY ================= -->
+  <section id="honest" class="honesty">
+    <div class="rv">
+      <div class="kicker">The rule the genie lives by</div>
+      <div class="big">A real <span class="win">58%</span> beats<br>a fake <span class="fake">87%</span>.</div>
+      <div class="chips">
+        <span class="chip g">RIGHT ✓ stays on the board</span>
+        <span class="chip r">WRONG ✗ stays on the board</span>
+        <span class="chip">Streaks tracked</span>
+        <span class="chip">Score is public</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL CTA ================= -->
+  <section id="get" class="final">
+    <div class="rv">
+      <img src="/assets/genie.png" alt="">
+      <h2>Game night's about to get fun.</h2>
+      <p class="sub" style="margin-left:auto;margin-right:auto">Free to start. The genie's first call is on the house.</p>
+      <div class="cta" style="justify-content:center">
+        <a class="pill" href="#">
+          <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+          Download on the App Store
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="row">
+      <a href="/privacy">Privacy</a>
+      <a href="/support">Support</a>
+      <a href="mailto:hello@parlaygenie.fun">hello@parlaygenie.fun</a>
+    </div>
+    Parlay Genie is a game of predictions, for entertainment only. No betting, no money, no odds — just the genie, his calls, and his public score.<br>
+    © 2026 Nepo Baby Studios.
+  </footer>
+</div>
+
+<script>
+  // The rolling league — the app's signature, on the web.
+  (function(){
+    const spans = [...document.querySelectorAll('#roll span')];
+    let i = 0;
+    setInterval(() => {
+      spans[i].classList.remove('on'); spans[i].classList.add('off');
+      const prev = spans[i];
+      setTimeout(() => prev.classList.remove('off'), 500);
+      i = (i + 1) % spans.length;
+      spans[i].classList.add('on');
+    }, 2100);
+  })();
+
+  // The live tape — doubled content for a seamless loop.
+  (function(){
+    const entries = [
+      'NBA · LAL @ BOS — <b>BOS 61%</b>','NFL · KC @ BUF — <b>BUF 55%</b>',
+      'PREMIER LEAGUE · ARS @ MCI — <b>MCI 57%</b>','WORLD CUP · BRA vs FRA — <b>BRA 52%</b>',
+      'EUROS · ESP vs ENG — <b>ESP 59%</b>','NBA · DEN @ GSW — <b>DEN 74%</b>'
+    ];
+    const one = entries.map(e => `<span>${e}</span><span style="color:var(--gold)">✦</span>`).join('');
+    document.getElementById('tape').innerHTML = one + one;
+  })();
+
+  // Gentle reveals.
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .18 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
